@@ -3,22 +3,25 @@
 # *******************************************************************************************
 #
 #      Name :      compare.py
-#      Purpose :   Compares the 6803, its timer, the 6847 and BASIC with MAME's
+#      Purpose :   Compares the 6803, its timer, the 6847, BASIC and the sound with MAME's
 #      Date :      30th December 2026
 #      Author :    Paul Robson (paul@robsons.org.uk) and claude.ai
 #
 # *******************************************************************************************
 # *******************************************************************************************
 #
-#       python3 compare.py [cpu] [screens] [basic]          all of them, if none is said
+#       python3 compare.py [cpu] [screens] [basic] [sound]          all of them, if none is said
 #
 #       cpu         testrom.py's ROM : every instruction's results and cycles, and the timer's
 #       screens     Every value of the latch, with random bytes in memory : 32 pictures, by their colours
 #       basic       Lines typed at BASIC, and its screen. It needs the ROM, in build/roms/tandy-mc10
+#       sound       SOUND, at five pitches : how long, and its frequency. It needs the ROM too
+#
+#       python3 compare.py tapes <file> ...              Loads and runs each in both, and compares what is on the screen
 #
 #       MAME must be installed. It is told to use these ROMs, and says that they aren't Tandy's. Pictures need PIL.
 #
-import os,shutil,subprocess,sys,tempfile
+import array,os,shutil,subprocess,sys,tempfile,wave
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import testrom
 from concurrent.futures import ThreadPoolExecutor
@@ -27,6 +30,7 @@ ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)),
 EMULATOR = os.path.join(ROOT,"build/mc10")
 ROM = os.path.join(ROOT,"build/roms/tandy-mc10/mc10.rom")
 QUIET = dict(os.environ,SDL_VIDEODRIVER = "dummy",SDL_AUDIODRIVER = "dummy")
+TAP = 0x06
 DUMP = """local n=0
 emu.register_frame_done(function() n=n+1
   if n==%d then
@@ -65,8 +69,10 @@ def CPU(d):
         if ram[testrom.DONE - 0x4000] != 0xA5: print(name,"didn't finish");wrong += 1
     for i,(code,_) in enumerate(testrom.TESTS):
         at = testrom.SUMS - 0x4000 + i * 2
-        if theirs[at:at + 2] != ours[at:at + 2]: print("{0:02X} differs".format(code[0]));wrong += 1
-    print("{0} instructions, {1} differ".format(len(testrom.TESTS),wrong))
+        if theirs[at:at + 2] == ours[at:at + 2]: continue
+        if code[0] == TAP: print("06 (tap) differs, as it should : CC's top two bits are always 1, and MAME's are A's");continue
+        print("{0:02X} differs".format(code[0]));wrong += 1
+    print("{0} instructions, {1} differ and shouldn't".format(len(testrom.TESTS),wrong))
     at = testrom.TIMES - 0x4000
     for name,ram in (("MAME",theirs),("ours",ours)): print("timer,",name,":"," ".join(ram[at + i:at + i + 2].hex() for i in range(0,26,2)))
     return wrong
@@ -128,10 +134,61 @@ def Basic(d):
         for ram in (theirs,ours): print("\n".join("".join("#" if c & 0x80 else chr(((c & 0x3F) ^ 0x20) + 0x20) for c in ram[y * 32:y * 32 + 32]) for y in range(16)),"\n")
     return 0 if same else 1
 
+def Pitch(samples,rate):
+    """How long it sounds for, in seconds, and its frequency"""
+    size = rate // 100
+    loud = [ i for i in range(0,len(samples) - size,size) if max(samples[i:i + size]) - min(samples[i:i + size]) > 1000 ]
+    if not loud: return 0,0
+    part = samples[loud[0] + size * 20:loud[0] + size * 120]                    # A second from the middle
+    ups = [ i for i in range(1,len(part)) if part[i - 1] < (max(part[max(0,i - 500):i + 500]) + min(part[max(0,i - 500):i + 500])) / 2 <= part[i] ]
+    return (loud[-1] - loud[0]) / rate,(len(ups) - 1) * rate / (ups[-1] - ups[0])
+
+def OneSound(d,n):
+    d += "/sound{0}".format(n);os.makedirs(d)
+    line = "SOUND {0},20".format(n)
+    with open(ROM,"rb") as f: rom = f.read()
+    Run(d,rom,700,theirs = [ "-wavwrite",d + "/theirs.wav" ],lua = "local k=0\nemu.register_frame_done(function() k=k+1\nif k==240 then emu.keypost('" + line + "\\n') end end)\n")
+    with wave.open(d + "/theirs.wav") as w: rate = w.getframerate();theirs = array.array("h",w.readframes(w.getnframes()))[::w.getnchannels()]
+    env = dict(os.environ,SDL_VIDEO_DRIVER = "dummy",SDL_AUDIO_DRIVER = "disk",SDL_AUDIO_DISK_OUTPUT_FILE = d + "/ours.raw")
+    subprocess.run([ EMULATOR,"-storage",d,"-type",line + "\\n","-frames","700" ],env = env,capture_output = True,timeout = 60)
+    with open(d + "/ours.raw","rb") as f: data = f.read()
+    return n,Pitch(theirs[rate * 4:],rate),Pitch(array.array("h",data[:len(data) // 4 * 4])[::2],48000)
+
+def Sound(d):
+    """At its real speed, so it takes 15 seconds."""
+    wrong = 0
+    with ThreadPoolExecutor(5) as pool:
+        for n,theirs,ours in pool.map(lambda n: OneSound(d,n),(1,50,128,200,240)):
+            isSame = theirs[1] > 0 and abs(ours[1] / theirs[1] - 1) < 0.01 and abs(ours[0] - theirs[0]) < 0.1
+            print("SOUND {0},20 : MAME {1:.2f}s {2:.1f}Hz, ours {3:.2f}s {4:.1f}Hz{5}".format(n,*theirs,*ours,"" if isSame else " : different"))
+            wrong += not isSame
+    return wrong
+
+def Text(ram): return "\n".join("".join("#" if c & 0x80 else chr(((c & 0x3F) ^ 0x20) + 0x20) for c in ram[y * 32:y * 32 + 32]) for y in range(16))
+
+def Tape(d,n,tape):
+    """What moves, or is random, will differ. Both screens are printed then."""
+    d += "/{0}".format(n);os.makedirs(d);shutil.copy(tape,d + "/t.c10")
+    with open(ROM,"rb") as f: rom = f.read()
+    with open(tape,"rb") as f: data = f.read()
+    isCode = data[data.index(0x3C) + 11] == 2                                   # The name block's type
+    loaded = 1500 + int(len(data) / 1.7)                                       # (With the time that MAME puts before each block)
+    lua = ("local k=0\nemu.register_frame_done(function() k=k+1\nif k==240 then emu.keypost('{0}\\n') end\nif k==400 then manager.machine.cassettes[':cassette']:play() end\n" +
+           "if k=={1} then emu.keypost('{2}\\n') end end)\n").format("CLOADM" if isCode else "CLOAD",loaded,"EXEC" if isCode else "RUN")
+    theirs,ours = Run(d,rom,loaded + 900,theirs = [ "-cass",d + "/t.c10" ],ours = [ "-load",d + "/t.c10" ],lua = lua)
+    return os.path.basename(tape),theirs[:512] == ours[:512],Text(theirs),Text(ours)
+
+def Tapes(d,tapes):
+    with ThreadPoolExecutor(max(1,(os.cpu_count() or 2) // 2)) as pool: results = list(pool.map(lambda t: Tape(d,*t),enumerate(tapes)))
+    for name,same,theirs,ours in results:
+        print(name,": the same" if same else ": different, MAME's on the left")
+        if not same: print("\n".join(a + " | " + b for a,b in zip(theirs.split("\n"),ours.split("\n")) if a.strip() or b.strip()))
+    return sum(not r[1] for r in results)
+
 if __name__ == "__main__":
-    asked = sys.argv[1:] or [ "cpu","screens","basic" ]
+    asked = sys.argv[1:] or [ "cpu","screens","basic","sound" ]
     d = tempfile.mkdtemp()
-    wrong = sum({ "cpu":CPU,"screens":Screens,"basic":Basic }[a](d) for a in asked)
+    wrong = Tapes(d,asked[1:]) if asked[0] == "tapes" else sum({ "cpu":CPU,"screens":Screens,"basic":Basic,"sound":Sound }[a](d) for a in asked)
     if wrong: print("The last files are in",d)
     else: shutil.rmtree(d)
     sys.exit(wrong != 0)

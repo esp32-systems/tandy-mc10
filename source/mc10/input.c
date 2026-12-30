@@ -87,8 +87,9 @@ void INPFrame(void) {
         free(toType);toType = NULL;
         return;
     }
-    if (starting == NOTHING || KEYIsTyping()) return;
+    if (starting == NOTHING) return;
     if (TPEIsMoving()) { starting = LOADED;stillFrames = 0;return; }
+    if (KEYIsTyping()) return;
     if (starting == LOADED && _CountOK() > 0 && ++stillFrames > RUN_AFTER) { starting = NOTHING;KEYType("RUN\n"); }
 }
 

@@ -158,6 +158,7 @@ void KEYUpdate(void) {
     }
     static int quiet = 0;                                                           // BASIC doesn't look while it uses a tape.
     quiet = TPEIsMoving() ? 0 : quiet + 1;
+    if (quiet < QUIET && typeFrame > 0 && typeFrame < DOWN_FRAMES) typeFrame = DOWN_FRAMES;    // The ENTER that started it is let go, or the program would see the rest of it.
     const int typed = (quiet < QUIET) ? -1 : _Typed();
     if (typed >= 0) { _Press(typed & ~S);if (typed & S) isShift = true; }
     if (isShift) _Press(K_SHIFT);
