@@ -1,6 +1,16 @@
 # Validation
 
-Programs from outside that were tried, and what was seen. On 30th December 2026, **all on the PC. It hasn't been on the board.**
+Programs from outside that were tried, and what was seen. On 30th December 2026, on the PC but for the next part.
+
+## On the board
+
+- **It runs at full speed**, 60.0 frames a second, all of them drawn. That is 15% of core 0 in BASIC, and 18% in games. Flat out it is 14.9 times real speed. In turbo the 6803 runs at 15.1MHz.
+- Without its ROM it says so, and it started once `control.py roms` had sent it.
+- `lift`, `scramble` and `asteroids` were loaded from the card with the menu. `lift` was played for a few seconds.
+- A program was saved with `CSAVE` to a new tape on the card, and loaded again at the fast speed and the real one.
+- `SOUND 128` is 313Hz, as in MAME. 4K, the debugger, the menu and keeping the settings work.
+- The owner tried it, and it seems to work.
+- A gamepad wasn't tried there : its keys were pressed by `control.py`.
 
 ## Against MAME 0.289
 

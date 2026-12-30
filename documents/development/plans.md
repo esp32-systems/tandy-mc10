@@ -11,7 +11,7 @@ The owner asked for this on 30th December 2026, to be made as the other systems 
 - [x] The archive's tapes, on the PC
 - [x] Tests, and the documents
 - [x] Built for Windows and for the board
-- [ ] Tried on the board, and its speed measured
+- [x] Tried on the board, and its speed measured
 - [ ] Games played by hand
 - [ ] A repository on GitHub
 - [ ] A release, the launcher's list and the web page

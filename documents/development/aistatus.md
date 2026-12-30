@@ -1,6 +1,6 @@
 # AI status
 
-**It works on the PC** (30th December 2026), and it builds for the board, but **hasn't been on one**. It has only a local repository. Nothing is released.
+**It works on the PC and on the board, at full speed** (30th December 2026). It has only a local repository. Nothing is released.
 
 Read this first. It is for whoever picks the project up.
 
@@ -30,7 +30,6 @@ The names : `mc-10` is the directory, `mc10` the program, and `tandy-mc10` its d
 
 ## Known traps
 
-- **`/aux/systems/components` has an old `keyboard.c`**, without Shift-Pause for the launcher. `sync.py --copy` takes it away. Look for `LAUNCHER_HERE` after using it.
 - **MAME's cassette doesn't play by itself** : a script has to call `play()`. It also types `RUN` into nothing if the tape hasn't finished, so give it time.
 - **BASIC throws away keys that are pressed while it is busy**, in MAME too. That is why typing waits after ENTER.
 - **The cursor flashes**, so two screens that are the same can differ by it.
