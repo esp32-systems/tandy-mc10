@@ -1,21 +1,22 @@
-# interact
+# mc-10
 
-### Interact Family Computer emulation on the ESP32-P4-PC board
+### Tandy MC-10 emulation on the ESP32-P4-PC board
 
-This is an emulator for the Interact Family Computer, an American home computer of 1978 with an 8080, a tape recorder built in, and blocky colour. In France it became the Victor Lambda and the Hector 1. It runs on the Olimex ESP32-P4-PC (HDMI, USB keyboard, mouse and gamepads, SD card) and, with the same code, on a PC. Its ROM isn't here : `documents/roms.md` says which it is, and where it goes. `documents/limits.md` says how close it is to a real one.
+This is an emulator for the TRS-80 MC-10 Micro Color Computer, the small, cheap home computer that Tandy sold in 1983, with a 6803 and the Color Computer's picture chip. In France, Matra's Alice was made from it. It runs on the Olimex ESP32-P4-PC (HDMI, USB keyboard and gamepads, SD card) and, with the same code, on a PC. Its ROM isn't here : `documents/roms.md` says which it is, and where it goes. `documents/limits.md` says how close it is to a real one.
 
 | | |
 | :-: | --- |
-| **Tapes** | `.cin` and `.k7`. They load in a moment, or at their real speed. What a program saves is kept. |
-| **The picture** | 112 x 77 dots, four colours at once from 8, which can change down the screen. |
-| **Sound** | The SN76477, and the one bit sound. |
-| **Joysticks** | Two, with their knobs : gamepads, the keyboard or the mouse. |
-| **The menu (Print Screen)** | Tapes, joysticks, memory, the volume and the speed. |
+| **Tapes** | `.c10` and `.cas`. They load in a moment, or at their real speed. What a program saves is kept. |
+| **The picture** | All of the 6847's modes : text, blocks of nine colours, and graphics up to 256 x 192. |
+| **Sound** | The one bit that it has. |
+| **Memory** | 20K, with the 16K pack, or 4K. |
+| **Gamepads** | They press keys, as the MC-10 has no joysticks. There are eight sets to choose from. |
+| **The menu (Print Screen)** | Tapes, memory, the gamepad's keys, the volume and the speed. |
 | **The debugger (Scroll Lock)** | The registers, code disassembled, the stack and memory. Step, step over, run to a breakpoint, reset. |
 
 ```
-make -C source/interact run         on the PC
-make -C source/interact upload      on the board
+make -C source/mc10 run         on the PC
+make -C source/mc10 upload      on the board
 ```
 
 ## Documents
@@ -24,7 +25,8 @@ make -C source/interact upload      on the board
 | --- | --- |
 | `install.md` | Putting a ready made version on the board, or on Windows |
 | `roms.md` | The ROM it needs, and where it goes |
-| `usage.md` | How to build it and use it, the options, tapes, the keys, and `control.py` |
+| `usage.md` | How to build it and use it, the options, tapes and the keys |
+| `control.md` | `control.py`, which controls it from a PC |
 | `limits.md` | What isn't emulated, or isn't exactly |
 | `enhancements.md` | What it has that a real one doesn't |
 | `validation.md` | Programs that were tried |

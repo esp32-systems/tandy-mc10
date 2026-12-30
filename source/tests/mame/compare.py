@@ -172,7 +172,7 @@ def Tape(d,n,tape):
     with open(ROM,"rb") as f: rom = f.read()
     with open(tape,"rb") as f: data = f.read()
     isCode = data[data.index(0x3C) + 11] == 2                                   # The name block's type
-    loaded = 1500 + int(len(data) / 1.7)                                       # (With the time that MAME puts before each block)
+    loaded = 2400 + int(len(data) / 1.3)                                       # (With the time that MAME puts before each block)
     lua = ("local k=0\nemu.register_frame_done(function() k=k+1\nif k==240 then emu.keypost('{0}\\n') end\nif k==400 then manager.machine.cassettes[':cassette']:play() end\n" +
            "if k=={1} then emu.keypost('{2}\\n') end end)\n").format("CLOADM" if isCode else "CLOAD",loaded,"EXEC" if isCode else "RUN")
     theirs,ours = Run(d,rom,loaded + 900,theirs = [ "-cass",d + "/t.c10" ],ours = [ "-load",d + "/t.c10" ],lua = lua)

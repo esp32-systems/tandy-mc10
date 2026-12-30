@@ -1,14 +1,14 @@
 # GitHub, and putting it on the board
 
-The repository is https://github.com/esp32-systems/interact. It is public. It was made so just before the first release, not after (the owner, 30th December 2026), as GitHub wouldn't build a private one.
+**It isn't on GitHub yet** (30th December 2026). It is to be https://github.com/esp32-systems/tandy-mc10. Making it, and whether it is private or public, is for the owner to say.
 
 `.github/workflows/build.yml` has GitHub build three things, each time `main` is pushed (unless only `development` or `components` documents changed) :
 
 | | |
 | --- | --- |
-| `interact-linux` | The program, and SDL3. Built on Ubuntu 24.04, so for that or newer |
-| `interact-windows` | The program, and SDL3. It is built on Linux, then started on Windows |
-| `interact-board` | One file for the board, `interact-board.bin` |
+| `mc10-linux` | The program, and SDL3. Built on Ubuntu 24.04, so for that or newer |
+| `mc10-windows` | The program, and SDL3. It is built on Linux, then started on Windows |
+| `mc10-board` | One file for the board, `mc10-board.bin` |
 
 They are at the bottom of the run's page, under "Actions", and are kept for 90 days. Each has the licence and the seven documents, and none has the ROM.
 
@@ -19,7 +19,7 @@ They are at the bottom of the run's page, under "Actions", and are kept for 90 d
 1. On the PC, look at the picture this leaves :
 
 ```
-build/interact -headless -storage <tapes> -speed 0 -frames 5000 -load /hangman.cin -screenshot 1.ppm
+build/mc10 -headless -storage <tapes> -speed 0 -frames 4000 -load /game.c10 -screenshot 1.ppm
 ```
 
 2. Run the tests in `tests.md`. Only what is in `limits.md` may differ.
@@ -41,12 +41,12 @@ That builds them again, and makes a release with all three, the documents and th
 | | |
 | --- | --- |
 | `python3 source/scripts/flash.py` | Fetch GitHub's latest, and put it on the board. It needs `gh`, signed in |
-| `python3 source/scripts/flash.py interact-board.bin` | A file |
-| `esptool write-flash 0 interact-board.bin` | The same, with nothing from here : `../install.md` has it for users |
-| `make upload`, in `source/interact` | Build it here, and send it. Quickest when changing the code |
+| `python3 source/scripts/flash.py mc10-board.bin` | A file |
+| `esptool write-flash 0 mc10-board.bin` | The same, with nothing from here : `../install.md` has it for users |
+| `make upload`, in `source/mc10` | Build it here, and send it. Quickest when changing the code |
 
 The SD card isn't touched. Anything in the flash's `nvs` part is cleared, but nothing is kept there.
 
 ## The Windows version, here
 
-`make windows`, in `source/interact`, makes `build/windows/interact.exe`. It needs `gcc-mingw-w64-x86-64`. Wine runs it.
+`make windows`, in `source/mc10`, makes `build/windows/mc10.exe`. It needs `gcc-mingw-w64-x86-64`. Wine runs it.

@@ -1,14 +1,12 @@
 # Tests
 
-They need the ROM in `build/roms/interact`, and the emulator built.
+They need the emulator built. All but `cpu` and `screens` need the ROM in `build/roms/tandy-mc10`.
 
 | Test | |
 | --- | --- |
-| `source/tests/machine/run.py [<BASIC's tape>]` | The memory, the timing, the joysticks, tapes made by the test, and with BASIC's tape typing, saving and loading. 10 seconds |
-| `source/tests/sound/run.py` | Sets the sound chip in 11 ways, records what is played, and measures it. 25 seconds |
-| `source/tests/mame/compare.py <directory>` | Loads tapes here and in MAME, and compares the pictures. It leaves both, side by side, to be looked at. 30 seconds for all 61, with `--jobs 14` |
-| `make -C source/components/cpu8080/test quick` | Three of the 8080's test programs, which it downloads. A second. `test` has all of them, and takes over a minute |
+| `source/tests/mame/compare.py` | The 6803, the 6847, BASIC and `SOUND`, here and in MAME. `cpu`, `screens`, `basic` or `sound` after it does one. Each takes under 20 seconds, and they can be run together |
+| `source/tests/mame/compare.py tapes <file> ...` | Loads and runs tapes in both, and compares the screens. It says "different" if something moves, or for the cursor's flash |
+| `source/tests/tapes.py disks --out <directory>` | Runs every tape, and says which stopped with an error. It leaves a picture of each, to be looked at. 45 seconds for 1,449, with `--jobs 12` |
+| `source/tests/debugger/debugger.py` | The debugger's keys. 12 seconds |
 
-The first two use TCP ports 6589 and 6588, so they don't get in the way of an emulator on 6565.
-
-`validation.md` has which tapes differ from MAME's, and why.
+`validation.md` has what they gave.
