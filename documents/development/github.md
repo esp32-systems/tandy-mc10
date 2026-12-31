@@ -1,6 +1,6 @@
 # GitHub, and putting it on the board
 
-**It isn't on GitHub yet** (30th December 2026). It is to be https://github.com/esp32-systems/tandy-mc10. Making it, and whether it is private or public, is for the owner to say.
+The repository is https://github.com/esp32-systems/tandy-mc10. It is public, and was made so before the first release, not after (the owner, 31st December 2026), as GitHub wouldn't build private ones. **There is no release yet.**
 
 `.github/workflows/build.yml` has GitHub build three things, each time `main` is pushed (unless only `development` or `components` documents changed) :
 
