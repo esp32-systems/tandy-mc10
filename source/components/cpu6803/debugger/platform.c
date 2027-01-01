@@ -45,25 +45,10 @@ void DBGPlatformStart(void) {
     }
 }
 
-/**
- * @brief      Sound on (running) or off (stopped) : the sound stops with the CPU.
- */
-void DBGPlatformSound(bool on) {
-    SNDMute(!on);
-}
-
-/**
- * @brief      Fill a rectangle of the frame buffer with a colour.
- */
-static void _Fill(uint8_t *fb,int x,int y,int w,int h,int colour) {
-    const uint8_t *c = colourBytes[colour];
-    for (int j = 0;j < h;j++) {
-        uint8_t *p = fb + (y + j) * DSP_STRIDE + x * DSP_BYTES_PER_PIXEL;
-        for (int i = 0;i < w;i++) {
-            *p++ = c[0];*p++ = c[1];*p++ = c[2];
-        }
-    }
-}
+#define DBG_OWN_DBGPlatformStart
+#define DBG_OWN_SaveRestore
+#define DBG_OWN_DBGPlatformShow
+#include "debugger_platform_shared.h"
 
 /**
  * @brief      Draw a row of the grid on the frame buffer.

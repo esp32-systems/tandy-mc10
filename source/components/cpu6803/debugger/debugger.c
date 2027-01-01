@@ -44,12 +44,15 @@ void DBGSetMachine(const DBGMACHINE *machine) {
     dbg.machine = machine;
 }
 
-/**
- * @brief      Start stopped, in the debugger, rather than running.
- */
-void DBGStartStopped(void) {
-    startStopped = true;
-}
+#define DBG_OWN_DBGSetMachine
+#define DBG_OWN_DBGSetIdle
+#define DBG_OWN_DBGIsStopped
+#define DBG_OWN_DBGSetPages
+#define DBG_OWN_DBGReadData
+static bool hit[256];                                                               // Those that were, at this look
+static volatile bool pressed[256];                                                  // Since they were last looked at : DBGKeyPressed()
+static int patchCount = 0;
+#include "debugger_shared.h"
 
 /**
  * @brief      The CPU being looked at.
@@ -73,7 +76,6 @@ uint8_t DBGPeek(uint16_t address) {
 // *******************************************************************************************
 
 static struct { uint8_t *where;uint8_t original; } patches[2];
-static int patchCount = 0;
 
 /**
  * @brief      Write the break opcode over a byte, keeping what was there.
@@ -103,23 +105,6 @@ static void _Unpatch(void) {
 //                                  Running and stopping
 //
 // *******************************************************************************************
-
-/**
- * @brief      Draw the screen, now, and show it (or take it off).
- */
-static void _Redraw(void) {
-    DBGDrawScreen();
-    DBGPlatformShow();
-    lastDraw = COMClock();
-}
-
-/**
- * @return     true if the debugger's screen is on the display : the application should
- *             not draw.
- */
-bool DBGIsShowing(void) {
-    return dbg.showing;
-}
 
 /**
  * @brief      Stop : the breakpoints out of memory, sound off, the screen showing the PC.
@@ -193,8 +178,6 @@ static uint8_t *_StepOverAddress(void) {
 static const uint8_t hexKeys[16] = {
     KEY_0,KEY_1,KEY_2,KEY_3,KEY_4,KEY_5,KEY_6,KEY_7,KEY_8,KEY_9,KEY_A,KEY_B,KEY_C,KEY_D,KEY_E,KEY_F
 };
-static volatile bool pressed[256];                                                  // Since they were last looked at : DBGKeyPressed()
-static bool hit[256];                                                               // Those that were, at this look
 
 #define PRESSED(k)  (hit[k])
 
@@ -247,24 +230,6 @@ static bool _StoppedKeys(const bool *keys) {
     bool showing = !keys[KEY_TAB];                                                  // TAB held : the display.
     if (showing != dbg.showing) { dbg.showing = showing;changed = true; }
     return changed;
-}
-
-/**
- * @brief      A key has been pressed. (This is in the keyboard's task.) It is kept until the debugger looks, so one that is
- *             let go again before that isn't missed.
- *
- * @param[in]  code  Its USB code
- */
-void DBGKeyPressed(uint8_t code) { pressed[code] = true; }
-
-/**
- * @brief      Take the keys pressed since last time, into hit[].
- */
-static void _TakeKeys(void) {
-    for (int i = 0;i < 256;i++) {
-        hit[i] = pressed[i];
-        if (hit[i]) pressed[i] = false;
-    }
 }
 
 /**
