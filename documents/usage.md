@@ -23,7 +23,7 @@ Options go after `ARGS=`, in quotes : `make -C source/mc10 run ARGS="-load game.
 
 BASIC starts at once. Try `CLS4`, `SOUND 100,5` or `PRINT MEM`.
 
-**The quickest way to a game** : Print Screen for the menu, "Tape" to choose one, then "Restart, and load the tape". It types `CLOAD` and `RUN`, or `CLOADM:EXEC` for machine code.
+**The quickest way to a game** : Ctrl-F11 for the menu, "Tape" to choose one, then "Restart, and load the tape". It types `CLOAD` and `RUN`, or `CLOADM:EXEC` for machine code.
 
 By hand : choose the tape, then type `CLOAD` and Enter. "F" and its name appear when it is found. Then `RUN`.
 
@@ -65,7 +65,7 @@ build/mc10 -headless -type 'PRINT 6*7\n' -speed 0 -frames 700 -screenshot out.pp
 
 | Key | Does |
 | --- | --- |
-| Print Screen | The menu |
+| Ctrl-F11 | The menu |
 | Scroll Lock | The debugger : stop, and run again |
 | Ctrl-F12 | Turbo : the 6803 as fast as it will go, and back to normal |
 | Ctrl-Escape | Restart : turn it off and on, clearing the memory |
@@ -107,7 +107,7 @@ A program can stop itself with the opcode $02.
 
 ## Controlling it from the PC
 
-`source/scripts/control.py` controls the emulator from a PC while it runs : the board, over its USB-C cable, or with `-r` the PC version, if that was started with `-control`. It copies files, presses keys, takes pictures, reads and changes memory, and measures the speed. [control.md](control.md) has all its commands, as `-h` does.
+`source/scripts/control.py` controls the emulator from a PC while it runs : the board, over its USB-C cable, or with `-r` the PC version, if that was started with `-control`. In the Windows and Linux downloads it is beside the emulator, as `control.py`, and needs Python 3. It copies files, presses keys, takes pictures, reads and changes memory, and measures the speed. [control.md](control.md) has all its commands, as `-h` does.
 
 ```
 control.py type 'PRINT 6*7\n'   type

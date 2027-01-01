@@ -2,6 +2,12 @@
 
 Newest first.
 
+## Version 1.2, 1st January 2027
+
+- **Ctrl-F11 opens the menu**, and closes it. It was Print Screen, which Windows and Linux use for a picture of the screen. Print Screen is now an ordinary key.
+- **The Windows and Linux downloads have `control.py`**, which works the emulator from a script or the command line. It needs Python 3. `control.md` has its commands.
+- `install.md` explains the launcher, which keeps several emulators on the board.
+
 ## Version 1.1, 1st January 2027
 
 - **On the SD card, everything but the ROMs is in `/software/tandy-mc10`**, which was `/tandy-mc10`. Move yours, or it won't find them. That is the games, the disks, and the settings. The ROMs stay in `/systems/roms/tandy-mc10`.

@@ -11,7 +11,7 @@ This is an emulator for the TRS-80 MC-10 Micro Color Computer, the small, cheap 
 | **Sound** | The one bit that it has. |
 | **Memory** | 20K, with the 16K pack, or 4K. |
 | **Gamepads** | They press keys, as the MC-10 has no joysticks. There are eight sets to choose from. |
-| **The menu (Print Screen)** | Tapes, memory, the gamepad's keys, the volume and the speed. |
+| **The menu (Ctrl-F11)** | Tapes, memory, the gamepad's keys, the volume and the speed. |
 | **The debugger (Scroll Lock)** | The registers, code disassembled, the stack and memory. Step, step over, run to a breakpoint, reset. |
 
 ```
