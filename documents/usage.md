@@ -35,6 +35,8 @@ There is no play or record button. The tape turns while the MC-10 looks at it.
 
 | Option | Does |
 | --- | --- |
+| `<file>` | Start this file, from anywhere on the PC. It can be before or after the options |
+| `-start <file>` | Start one that is on the storage |
 | `-load <tape>` | Put a tape in, load it, and run it |
 | `-tape <path>` | Only put it in, from the storage. If it isn't there, it is a new one |
 | `-realtape` | Tapes at their real speed |
