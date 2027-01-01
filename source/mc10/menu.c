@@ -90,7 +90,7 @@ static bool drawBox = true;                                                     
  */
 static void _StartAtHome(void) {
     FSOBJECTINFO info;
-    if (strcmp(directory,"/") == 0 && FSStatus("/tandy-mc10",&info) >= 0 && info.isDirectory) strcpy(directory,"/tandy-mc10");
+    if (strcmp(directory,"/") == 0 && FSStatus("/software/tandy-mc10",&info) >= 0 && info.isDirectory) strcpy(directory,"/software/tandy-mc10");
 }
 
 static void _Open(void);
